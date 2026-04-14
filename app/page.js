@@ -1,65 +1,90 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { Hero } from "@/components/Hero";
+import { ApiInput } from "@/components/ApiInput";
+import { ProcessingAgent } from "@/components/ProcessingAgent";
+import { MonetizationDashboard } from "@/components/MonetizationDashboard";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Home() {
+  const [step, setStep] = useState("input"); // input, processing, result
+  const [apiData, setApiData] = useState(null);
+  const [monetizationResult, setMonetizationResult] = useState(null);
+
+  const handleStartAnalysis = (data) => {
+    setApiData(data);
+    setStep("processing");
+  };
+
+  const handleAnalysisComplete = (result) => {
+    setMonetizationResult(result);
+    setStep("result");
+  };
+
+  const handleReset = () => {
+    setStep("input");
+    setApiData(null);
+    setMonetizationResult(null);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen relative overflow-hidden bg-slate-950 text-slate-50">
+      {/* Background Orbs */}
+      <div className="absolute top-0 -left-4 w-72 h-72 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 -right-4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
+      
+      <div className="container mx-auto px-4 py-12 relative z-10">
+        <AnimatePresence mode="wait">
+          {step === "input" && (
+            <motion.div
+              key="input-step"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <Hero />
+              <div className="mt-12 max-w-4xl mx-auto">
+                <ApiInput onAnalyze={handleStartAnalysis} />
+              </div>
+            </motion.div>
+          )}
+
+          {step === "processing" && (
+            <motion.div
+              key="processing-step"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex items-center justify-center min-h-[60vh]"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              <ProcessingAgent 
+                apiData={apiData} 
+                onComplete={handleAnalysisComplete} 
+              />
+            </motion.div>
+          )}
+
+          {step === "result" && (
+            <motion.div
+              key="result-step"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+            >
+              <MonetizationDashboard 
+                data={monetizationResult} 
+                onReset={handleReset} 
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      
+      <footer className="py-8 text-center text-slate-500 text-sm">
+        <p>© 2026 AI API Monetization Agent • Built for Premium Developers</p>
+      </footer>
+    </main>
   );
 }
